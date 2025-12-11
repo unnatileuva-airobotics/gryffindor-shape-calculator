@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Gryffindor Shape Wizard Calculator</title>
+    <style>
+        /* -------------------- GRYFFINDOR THEME -------------------- */
+        body {
+            font-family: Georgia, serif;
+            background-color: #FDF3E7; /* parchment */
+            color: #7F0909; /* dark red */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            color: #7F0909;
+            font-size: 28px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        select, input {
+            font-size: 16px;
+            margin: 5px;
+            padding: 5px;
+            border: 2px solid #AE0001;
+            border-radius: 5px;
+        }
+        button {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 10px 15px;
+            background-color: #FFD700;
+            color: #7F0909;
+            border: 2px solid #AE0001;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:hover {
+            background-color: #AE0001;
+            color: #FFD700;
+        }
+        #result {
+            background-color: #7F0909;
+            color: #FFD700;
+            padding: 15px;
+            width: 400px;
+            min-height: 100px;
+            text-align: center;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            margin: 5px;
+        }
+        label {
+            font-weight: bold;
+            margin-bottom: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🦁 Gryffindor Shape Wizard Calculator</h1>
+
+    <!-- Shape Type -->
+    <div class="input-group">
+        <label for="shapeType">Shape Type:</label>
+        <select id="shapeType">
+            <option value="2D">2D</option>
+            <option value="3D">3D</option>
+        </select>
+    </div>
+
+    <!-- Shape Selection -->
+    <div class="input-group">
+        <label for="shapeSelect">Shape:</label>
+        <select id="shapeSelect"></select>
+    </div>
+
+    <!-- Parameters -->
+    <div id="parameters"></div>
+
+    <button onclick="calculate()">CAST SPELL ✨ (Calculate)</button>
+
+    <div id="result">Results will appear here...</div>
+
+    <script>
+        // -------------------- SHAPES --------------------
+        const shapes2D = ["Square","Rectangle","Triangle","Circle","Parallelogram","Trapezium"];
+        const shapes3D = ["Cube","Cuboid","Sphere","Cylinder","Cone"];
+
+        const shapeType = document.getElementById('shapeType');
+        const shapeSelect = document.getElementById('shapeSelect');
+        const parametersDiv = document.getElementById('parameters');
+        const resultDiv = document.getElementById('result');
+
+        const requiredParams = {
+            "Square": ["Side"],
+            "Rectangle": ["Length","Width"],
+            "Triangle": ["Base","Height","Side A","Side C"],
+            "Circle": ["Radius"],
+            "Parallelogram": ["Base","Height","Side"],
+            "Trapezium": ["Base1","Base2","Height","Side1","Side2"],
+            "Cube": ["Side"],
+            "Cuboid": ["Length","Width","Height"],
+            "Sphere": ["Radius"],
+            "Cylinder": ["Radius","Height"],
+            "Cone": ["Radius","Height","Slant Height"]
+        };
+
+        // Initialize shapes
+        function updateShapeOptions() {
+            shapeSelect.innerHTML = "";
+            let shapes = shapeType.value === "2D" ? shapes2D : shapes3D;
+            shapes.forEach(shape => {
+                let option = document.createElement('option');
+                option.value = shape;
+                option.textContent = shape;
+                shapeSelect.appendChild(option);
+            });
+            updateParameters();
+        }
+
+        // Update parameter inputs
+        function updateParameters() {
+            parametersDiv.innerHTML = "";
+            let shape = shapeSelect.value;
+            let params = requiredParams[shape] || [];
+            params.forEach(p => {
+                let div = document.createElement('div');
+                div.className = "input-group";
+                let label = document.createElement('label');
+                label.textContent = p + ":";
+                let input = document.createElement('input');
+                input.type = "number";
+                input.id = p;
+                div.appendChild(label);
+                div.appendChild(input);
+                parametersDiv.appendChild(div);
+            });
+        }
+
+        shapeType.addEventListener('change', updateShapeOptions);
+        shapeSelect.addEventListener('change', updateParameters);
+        updateShapeOptions(); // initial call
+
+        // -------------------- CALCULATION --------------------
+        function calculate() {
+            let shape = shapeSelect.value;
+            let type = shapeType.value;
+            let values = {};
+            (requiredParams[shape] || []).forEach(p => {
+                let val = parseFloat(document.getElementById(p).value);
+                if (isNaN(val)) { resultDiv.textContent="⚠️ Please enter all valid numbers."; return; }
+                values[p] = val;
+            });
+
+            let result = "";
+            try {
+                if(type==="2D") {
+                    if(shape==="Square"){let s=values["Side"]; result=`🔺 AREA = ${s*s}\n📏 PERIMETER = ${4*s}`;}
+                    else if(shape==="Rectangle"){let l=values["Length"],w=values["Width"]; result=`🔺 AREA = ${l*w}\n📏 PERIMETER = ${2*(l+w)}`;}
+                    else if(shape==="Triangle"){let b=values["Base"],h=values["Height"],a=values["Side A"],c=values["Side C"]; result=`🔺 AREA = ${0.5*b*h}\n📏 PERIMETER = ${a+b+c}`;}
+                    else if(shape==="Circle"){let r=values["Radius"]; result=`🔺 AREA = ${(Math.PI*r*r).toFixed(2)}\n📏 PERIMETER = ${(2*Math.PI*r).toFixed(2)}`;}
+                    else if(shape==="Parallelogram"){let b=values["Base"],h=values["Height"],s=values["Side"]; result=`🔺 AREA = ${b*h}\n📏 PERIMETER = ${2*(b+s)}`;}
+                    else if(shape==="Trapezium"){let b1=values["Base1"],b2=values["Base2"],h=values["Height"],s1=values["Side1"],s2=values["Side2"]; result=`🔺 AREA = ${0.5*(b1+b2)*h}\n📏 PERIMETER = ${b1+b2+s1+s2}`;}
+                } else {
+                    if(shape==="Cube"){let s=values["Side"]; result=`📐 SURFACE AREA = ${6*s*s}\n📦 VOLUME = ${s*s*s}`;}
+                    else if(shape==="Cuboid"){let l=values["Length"],w=values["Width"],h=values["Height"]; result=`📐 SURFACE AREA = ${2*(l*w+w*h+h*l)}\n📦 VOLUME = ${l*w*h}`;}
+                    else if(shape==="Sphere"){let r=values["Radius"]; result=`📐 SURFACE AREA = ${(4*Math.PI*r*r).toFixed(2)}\n📦 VOLUME = ${(4/3*Math.PI*r**3).toFixed(2)}`;}
+                    else if(shape==="Cylinder"){let r=values["Radius"],h=values["Height"]; result=`📐 SURFACE AREA = ${(2*Math.PI*r*(r+h)).toFixed(2)}\n📦 VOLUME = ${(Math.PI*r*r*h).toFixed(2)}`;}
+                    else if(shape==="Cone"){let r=values["Radius"],h=values["Height"],sl=values["Slant Height"]; result=`📐 SURFACE AREA = ${(Math.PI*r*(r+sl)).toFixed(2)}\n📦 VOLUME = ${(Math.PI*r*r*h/3).toFixed(2)}`;}
+                }
+            } catch(e){ result="⚠️ Error in calculation." }
+
+            resultDiv.textContent = result;
+        }
+    </script>
+</body>
+</html>
